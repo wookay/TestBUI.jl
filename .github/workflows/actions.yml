@@ -29,15 +29,17 @@ jobs:
 
       - name: build BUI
         run: |
-          pip install bui
+          pip install blenderui
+          python -c "import blenderui; print(blenderui.__version__)"
           julia --color=yes -e 'using Pkg; Pkg.develop("PyCall"); ENV["PYTHON"] = "/usr/bin/python3"; Pkg.build("PyCall")'
-          julia --color=yes -e 'using PyCall; @info pyimport("bui")'
+          julia --color=yes -e 'using PyCall; @info pyimport("blenderui")'
           git clone --depth=1 https://github.com/ppmpreetham/BUI.git
           cd BUI/
           cmake -S . -B build
           cd ../
           pwd
           julia --color=yes -e 'using PyCall; sys = pyimport("sys"); pushfirst!(sys."path", normpath(@__DIR__, "BUI/bindings/python"))'
+          # julia --color=yes -e 'using PyCall; @info pyimport("bui")'
 
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
