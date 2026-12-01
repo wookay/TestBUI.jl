@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - README.md
+      - 'docs/**'
+  pull_request:
+
+# needed to allow julia-actions/cache to delete old caches that it has created
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  Test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        julia-version: [1.13.4]         # 2026-11-13
+        julia-arch: [x64]
+        os: [ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v1
+        with:
+          version: ${{ matrix.julia-version }}
+      - uses: julia-actions/cache@v1
+
+      - name: build BUI
+        run: |
+          git clone --depth=1 https://github.com/ppmpreetham/BUI.git
+          cd BUI/
+          cmake -S . -B build
+          cd ../
+          which python # ENV["PYTHON"] = "/usr/local/bin/python"
+          julia --color=yes -e 'using Pkg; Pkg.develop("PyCall"); Pkg.build("PyCall")'
+          julia --color=yes -e 'using PyCall; sys = pyimport("sys"); pushfirst!(sys."path", normpath(@__DIR__, "BUI/bindings/python")); @info pyimport("bui")'
+
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
