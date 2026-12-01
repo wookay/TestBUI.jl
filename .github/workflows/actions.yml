@@ -33,8 +33,9 @@ jobs:
           cd BUI/
           cmake -S . -B build
           cd ../
-          which python # ENV["PYTHON"] = "/usr/local/bin/python"
-          julia --color=yes -e 'using Pkg; Pkg.develop("PyCall"); Pkg.build("PyCall")'
+          pwd
+          which python3 # ENV["PYTHON"] = "/usr/bin/python3"
+          julia --color=yes -e 'using Pkg; Pkg.develop("PyCall"); ENV["PYTHON"] = "/usr/bin/python3"; Pkg.build("PyCall")'
           julia --color=yes -e 'using PyCall; sys = pyimport("sys"); pushfirst!(sys."path", normpath(@__DIR__, "BUI/bindings/python")); @info pyimport("bui")'
 
       - uses: julia-actions/julia-buildpkg@v1
