@@ -29,14 +29,15 @@ jobs:
 
       - name: build BUI
         run: |
+          pip install bui
+          julia --color=yes -e 'using Pkg; Pkg.develop("PyCall"); ENV["PYTHON"] = "/usr/bin/python3"; Pkg.build("PyCall")'
+          julia --color=yes -e 'using PyCall; @info pyimport("bui")'
           git clone --depth=1 https://github.com/ppmpreetham/BUI.git
           cd BUI/
           cmake -S . -B build
           cd ../
           pwd
-          which python3 # ENV["PYTHON"] = "/usr/bin/python3"
-          julia --color=yes -e 'using Pkg; Pkg.develop("PyCall"); ENV["PYTHON"] = "/usr/bin/python3"; Pkg.build("PyCall")'
-          julia --color=yes -e 'using PyCall; sys = pyimport("sys"); pushfirst!(sys."path", normpath(@__DIR__, "BUI/bindings/python")); @info pyimport("bui")'
+          julia --color=yes -e 'using PyCall; sys = pyimport("sys"); pushfirst!(sys."path", normpath(@__DIR__, "BUI/bindings/python"))'
 
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
