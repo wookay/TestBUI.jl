@@ -1,31 +1,11 @@
 # from BUI/examples/animation_demo.py
 
-using PyCall
+using TestBUI # bui_import
 
-function load_bui()
-    name = "blenderui"
-    try
-        bui = pyimport(name)
-        return (name, bui)
-    catch err # PyCall.PyError
-    end
-    BUIPY_BUILD_DIR = ENV["BUIPY_BUILD_DIR"]
-    sys = pyimport("sys")
-    pushfirst!(sys."path", normpath(BUIPY_BUILD_DIR, "../bindings/python"))
-    name = "bui"
-    return (name, pyimport(name))
-end
-
-(loaded_name, bui) = load_bui()
-
-function import_bui(pkg)
-    pyimport(pkg)
-end
-
-gsap = import_bui("bui.gsap")
-motion = import_bui("bui.motion")
-bui_components = import_bui("bui.components")
-(; App, Button, Column, ColorSwatch, Label, NumberSlider, ProgressBar) = bui_components
+gsap = bui_import("bui.gsap")
+motion = bui_import("bui.motion")
+components = bui_import("bui.components")
+(; App, Button, Column, ColorSwatch, Label, NumberSlider, ProgressBar) = components
 
 function build()
     eased = NumberSlider("Ease", 0, min=0, max=100)

@@ -3,6 +3,9 @@ uuid = "f132128d-bbbd-4615-b294-551503d288e5"
 version = "0.1.0"
 authors = ["WooKyoung Noh <wookay.noh@gmail.com>"]
 
+[deps]
+PyCall = "438e738f-606a-5dbb-bf0a-cddfbfd45ab0"
+
 [targets]
 test = ["Test", "Jive", "PyCall"]
 

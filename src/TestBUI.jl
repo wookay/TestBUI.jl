@@ -1,17 +1,5 @@
 module TestBUI
 
-"""
-    hello(who::String)
-
-Return "Hello, `who`".
-"""
-hello(who::String) = "Hello, $who"
-
-"""
-    domath(x::Number)
-
-Return `x + 5`.
-"""
-domath(x::Number) = x + 5
+include("bui.jl")
 
 end # module TestBUI
