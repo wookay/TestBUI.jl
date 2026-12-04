@@ -1,8 +1,8 @@
 # from BUI/examples/components_demo.py
 
 using TestBUI # bui_import
-using PyCall
-using Printf
+using PyCall # @pydef
+using Printf # @sprintf
 
 components = bui_import("bui.components")
 
@@ -129,11 +129,16 @@ function material_page()
     )
 end
 
+function setattr(o::PyObject, key, value)
+    setindex!(o, value, key)
+end
+
 function outliner_page(status)
     scene = TreeItem("Scene Collection", icon="SCENE_DATA")
     props = TreeItem("Props", icon="OUTLINER_COLLECTION",
                      toggles=Dict("hide" => false, "render" => false))
-    for (name, icon) in (("Cube", "MESH_CUBE"), ("Suzanne", "MESH_CUBE"),
+    for (name, icon) in (("Cube", "MESH_CUBE"),
+                         ("Suzanne", "MESH_CUBE"),
                          ("Plane", "MESH_CUBE"))
         props.add(TreeItem(name, TreeItem(string(name, " Mesh"), icon="MESH_DATA"),
                            TreeItem("Material", icon="MATERIAL"), icon="OBJECT_DATA",
@@ -141,17 +146,25 @@ function outliner_page(status)
     end
     scene.add(TreeItem("Camera", icon="CAMERA_DATA"), TreeItem("Light", icon="LIGHT"), props)
     tree = TreeView([scene], rows=9, columns=("hide", "select", "render"),
-                    on_change=it -> status.show("Selected " * ifelse(it, it.label, "")))
+                    on_change=it -> status.show("Selected " * ifelse(nothing === it, "", it.label)))
 
     names = ["Cube", "Camera", "Light", "Suzanne", "Plane", "Cylinder", "Empty", "Torus"]
     lst = ListView(names, rows=5, icons=repeat(["OBJECT_DATA"], length(names)))
 
-    function filt(text)
-        if text
-            tree.roots = [it for it in _walk(scene) if lowercase(text) in lowercase(it.label)]
-        else
-            tree.roots = [scene]
+    function filt_walk(item, text; roots=[])
+        if occursin(lowercase(text), lowercase(item.label))
+            push!(roots, item)
         end
+        for c in item.children
+            filt_walk(c, text; roots)
+        end
+        return roots
+    end
+
+    function filt(text)
+        roots = filt_walk(scene, text)
+        @info :filt roots
+        tree.roots = [scene]
     end
 
     return page(
@@ -159,22 +172,14 @@ function outliner_page(status)
         tree,
         Panel("UI List", lst, Row(
             IconButton("ADD", () -> setattr(lst, "items", vcat(lst.items,
-                Printf.@sprintf("Object.%03d", length(lst.items)))), emboss=true, weight=0),
+                @sprintf("Object.%03d", length(lst.items)))), emboss=true, weight=0),
             IconButton("REMOVE", () -> setattr(lst, "items", lst.items[1:end-1]),
                        emboss=true, weight=0))),
     )
 end
 
-function _walk(item)
-    for c in item.children
-        @info :c c
-        # yield c
-        # yield from _walk(c)
-    end
-end
-
 function prefs_page(status)
-    many = ScrollView(Column([Checkbox(Printf.@sprintf("Add-on %02d", i), i % 3 == 0) for i in 1:24]...),
+    many = ScrollView(Column([Checkbox(@sprintf("Add-on %02d", i), i % 3 == 0) for i in 1:24]...),
                       rows=5)
     return page(
         Panel("Input",
@@ -227,7 +232,7 @@ function nodes_page(status)
     ed = NodeEditor([grp_in, noise, combine, setpos, grp_out],
                     links=[(grp_in, 0, setpos, 0), (noise, 0, combine, 2),
                            (combine, 0, setpos, 1), (setpos, 0, grp_out, 0)],
-                    on_links=links -> status.set("text", Printf.@sprintf("%d links", length(links))))
+                    on_links=links -> status.set("text", @sprintf("%d links", length(links))))
     return Area("Geometry Node Editor", ed,
                 header=[MenuButton("View", ["Frame All"]), MenuButton("Select", ["All"]),
                         MenuButton("Add", ["Math", "Mix"]), Spacer()],
@@ -243,7 +248,7 @@ function build()
         return () -> status.show(text)
     end
 
-    recent = [MenuItem(Printf.@sprintf("/projects/%s.blend", n), say(string("Open ", n))) for n in
+    recent = [MenuItem(@sprintf("/projects/%s.blend", n), say(string("Open ", n))) for n in
               ("robot", "forest", "studio")]
     menubar = MenuBar(
         ("File", [MenuItem("New", say("New file"), icon="FILE", shortcut="Ctrl N"),
